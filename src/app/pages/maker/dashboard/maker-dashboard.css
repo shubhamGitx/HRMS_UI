@@ -1,0 +1,656 @@
+/* Maker Payroll Dashboard — matches Pay Components & Salary Configuration light mint glass + teal theme */
+.maker-workspace-shell {
+  display: flex;
+  flex: 1;
+  min-height: calc(100vh - 68px);
+  position: relative;
+}
+
+.maker-mobile-toggle {
+  display: none;
+}
+
+/* Left Static Maker Sidebar */
+.maker-sidebar {
+  flex: 0 0 250px;
+  width: 250px;
+  background: linear-gradient(180deg, #ffffff 0%, #f5fbf9 100%);
+  border-right: 1px solid #e1e9e8;
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 4px 0 18px rgba(18, 55, 67, .04);
+}
+.maker-sidebar-header {
+  padding: 4px 8px 10px;
+  border-bottom: 1px solid #e8efee;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.maker-sidebar-kicker {
+  font-size: .64rem;
+  font-weight: 800;
+  letter-spacing: .09em;
+  color: #087c8b;
+}
+.maker-sidebar-header strong {
+  font-size: .95rem;
+  color: #123743;
+}
+.maker-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.maker-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: #2c4a52;
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.maker-nav-item:hover {
+  background: #edf8f5;
+  color: #075964;
+  border-color: #d7ebe6;
+}
+.maker-nav-item.active {
+  background: linear-gradient(120deg, #073c4d 0%, #087986 62%, #18918c 100%);
+  color: #fff;
+  border-color: rgba(255, 255, 255, .25);
+  box-shadow: 0 7px 16px rgba(5, 73, 82, .2);
+}
+.maker-nav-icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+  opacity: .9;
+}
+.maker-nav-label {
+  flex: 1;
+  line-height: 1.3;
+}
+.maker-nav-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #18a477;
+  box-shadow: 0 0 0 3px rgba(24, 164, 119, .18);
+  flex-shrink: 0;
+}
+.maker-nav-item.active .maker-nav-dot {
+  background: #7df0c4;
+}
+.maker-nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #cf4336;
+  color: #fff;
+  font-size: .68rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.maker-sidebar-footer {
+  margin-top: auto;
+  padding: 12px 12px 4px;
+  border-top: 1px solid #e8efee;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.maker-sidebar-footer small {
+  font-size: .7rem;
+  color: #6c8188;
+}
+.maker-sidebar-footer span {
+  font-size: .76rem;
+  font-weight: 700;
+  color: #123743;
+}
+.maker-sidebar-backdrop {
+  display: none;
+}
+
+.maker-content-area {
+  min-width: 0;
+}
+
+.maker-dashboard-page {
+  --navy: #123743;
+  --blue: #087c8b;
+  --muted: #6c8188;
+  --line: #e1e9e8;
+  color: #213b42;
+  padding-bottom: 24px;
+}
+.maker-dashboard-page * {
+  box-sizing: border-box;
+}
+
+/* Breadcrumb */
+.maker-dashboard-page .pc-crumb {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: .82rem;
+  color: #7d9094;
+  margin-bottom: 14px;
+}
+.maker-dashboard-page .pc-crumb span {
+  color: #7d9094;
+}
+.maker-dashboard-page .pc-crumb b {
+  color: #213b42;
+}
+.maker-dashboard-page .pc-crumb i {
+  font-size: .65rem;
+  color: #9aa8b5;
+}
+
+/* Hero Heading */
+.maker-dashboard-page .pc-heading {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  min-height: 146px;
+  margin-bottom: 20px;
+  padding: 25px 30px;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 88% 18%, rgba(114, 218, 203, .42), transparent 32%),
+    linear-gradient(118deg, #073c4d 0%, #087986 54%, #34a19b 100%);
+  box-shadow: 0 14px 32px rgba(5, 73, 82, .19);
+}
+.maker-dashboard-page .pc-heading::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 250px;
+  height: 250px;
+  right: 11%;
+  top: -175px;
+  border: 1px solid rgba(220, 255, 247, .17);
+  border-radius: 50%;
+  box-shadow: 0 0 0 25px rgba(220, 255, 247, .045), 0 0 0 52px rgba(220, 255, 247, .035);
+}
+.maker-dashboard-page .pc-heading > div:first-child {
+  max-width: 680px;
+}
+.maker-dashboard-page .pc-kicker {
+  display: inline-block;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  color: #b4e6df;
+}
+.maker-dashboard-page .pc-heading h1 {
+  margin: 7px 0;
+  color: #fff;
+  font-size: 1.65rem;
+  letter-spacing: -.035em;
+}
+.maker-dashboard-page .pc-heading p {
+  margin: 0;
+  color: rgba(238, 252, 250, .78);
+  font-size: .84rem;
+  line-height: 1.5;
+}
+
+.maker-hero-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.maker-lock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(173, 245, 217, .45);
+  background: rgba(14, 114, 96, .34);
+  color: #d9fff0;
+  font-size: .77rem;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+}
+.maker-lock-pill i {
+  color: #7df0c4;
+}
+.maker-dashboard-page .pc-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid rgba(255, 255, 255, .68);
+  border-radius: 999px;
+  background: #f7fffd;
+  color: #075964;
+  font: inherit;
+  font-size: .79rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 5px 16px rgba(0, 38, 47, .15);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.maker-dashboard-page .pc-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 22px rgba(0, 38, 47, .23);
+}
+
+/* 4 KPI Stat Cards */
+.maker-dashboard-page .pc-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.maker-dashboard-page .pc-stats article {
+  position: relative;
+  overflow: hidden;
+  min-height: 112px;
+  padding: 18px 21px;
+  border: 1px solid rgba(255, 255, 255, .92);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, .99), rgba(233, 248, 243, .94));
+  box-shadow: 0 8px 22px rgba(34, 94, 82, .08), inset 0 1px 0 rgba(255, 255, 255, .98);
+  backdrop-filter: blur(12px);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.maker-dashboard-page .pc-stats article:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px rgba(34, 94, 82, .11), inset 0 1px 0 rgba(255, 255, 255, .98);
+}
+.maker-dashboard-page .pc-stats article::after {
+  content: "";
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  right: -55px;
+  top: -72px;
+  border-radius: 50%;
+  background: rgba(72, 174, 145, .09);
+}
+.maker-dashboard-page .pc-stats article span,
+.maker-dashboard-page .pc-stats article small {
+  display: block;
+  color: var(--muted);
+  font-size: .76rem;
+}
+.maker-dashboard-page .pc-stats article span {
+  letter-spacing: .015em;
+  font-weight: 600;
+}
+.maker-dashboard-page .pc-stats article strong {
+  display: block;
+  margin: 4px 0 3px;
+  font-size: 1.85rem;
+  letter-spacing: -.04em;
+  color: var(--navy);
+}
+.maker-dashboard-page .pc-stats article.teal strong { color: #087c8b; }
+.maker-dashboard-page .pc-stats article.amber strong { color: #c07b16; }
+.maker-dashboard-page .pc-stats article.danger strong { color: #c0392b; }
+
+/* Checker Return Notice Alert */
+.maker-return-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 13px 18px;
+  border: 1px solid #f2c4bc;
+  border-left: 4px solid #cf4336;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #fff8f7, #fff1ef);
+  color: #8f2d23;
+  font-size: .83rem;
+  box-shadow: 0 5px 16px rgba(180, 56, 42, .06);
+}
+.maker-return-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.45;
+}
+.maker-return-copy i {
+  font-size: 1rem;
+  color: #cf4336;
+  flex-shrink: 0;
+}
+.maker-fix-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 1px solid #eab3aa;
+  border-radius: 9px;
+  background: #fff;
+  color: #a83226;
+  font: inherit;
+  font-size: .77rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.maker-fix-link:hover {
+  background: #fdebe8;
+  border-color: #d98d82;
+}
+
+/* Local static feedback toast */
+.maker-feedback-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 11px 16px;
+  border: 1px solid #b5e3d7;
+  border-radius: 12px;
+  background: #ecf9f5;
+  color: #0b5d56;
+  font-size: .82rem;
+  font-weight: 600;
+}
+.maker-feedback-close {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* Main 2-Column Content Grid */
+.maker-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(280px, .95fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.maker-dashboard-page .pc-card {
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .9);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, .99), rgba(239, 249, 246, .94));
+  box-shadow: 0 9px 26px rgba(34, 94, 82, .08), inset 0 1px 0 rgba(255, 255, 255, .98);
+  backdrop-filter: blur(12px);
+}
+
+.maker-dashboard-page .pc-section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 19px 22px 14px;
+}
+.maker-dashboard-page .pc-section-title h2 {
+  margin: 0;
+  font-size: 1.06rem;
+  letter-spacing: -.02em;
+  color: #173d45;
+}
+.maker-dashboard-page .pc-section-title p {
+  margin: 4px 0 0;
+  font-size: .76rem;
+  color: #829499;
+}
+
+/* Payroll Batches Table */
+.maker-dashboard-page .pc-table-wrap {
+  overflow: auto;
+}
+.maker-dashboard-page .pc-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 580px;
+}
+.maker-dashboard-page .pc-table-wrap th {
+  padding: 12px 16px;
+  background: #eff6f4;
+  color: #71878a;
+  text-transform: uppercase;
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .075em;
+  text-align: left;
+  white-space: nowrap;
+}
+.maker-dashboard-page .pc-table-wrap td {
+  padding: 15px 16px;
+  border-top: 1px solid #edf2f1;
+  color: #456168;
+  font-size: .8rem;
+  vertical-align: middle;
+}
+.maker-dashboard-page .pc-table-wrap tbody tr {
+  transition: background-color .16s ease;
+}
+.maker-dashboard-page .pc-table-wrap tbody tr:hover {
+  background: #f2faf8;
+}
+.maker-dashboard-page .pc-table-wrap td strong {
+  color: #1b3e45;
+  font-size: .82rem;
+}
+.maker-dashboard-page .pc-table-wrap th.num,
+.maker-dashboard-page .pc-table-wrap td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.maker-amount {
+  font-weight: 700;
+  color: #123743;
+}
+
+/* Status Pills */
+.maker-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.maker-status-badge.draft {
+  background: #fff3df;
+  color: #a86d19;
+}
+.maker-status-badge.returned {
+  background: #fdecea;
+  color: #b9382c;
+}
+.maker-status-badge.paid {
+  background: #e0f5ed;
+  color: #178268;
+}
+
+/* Table Action Links/Buttons */
+.maker-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border: 1px solid #cfe2dd;
+  border-radius: 8px;
+  background: #fff;
+  color: #087c8b;
+  font: inherit;
+  font-size: .74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease;
+}
+.maker-action-btn:hover {
+  background: #effaf7;
+  border-color: #8cc6bc;
+}
+.maker-action-btn.submit {
+  border-color: #9fd3ca;
+  background: #effaf7;
+  color: #075964;
+}
+.maker-action-btn.fix {
+  border-color: #ebb7ae;
+  background: #fff6f4;
+  color: #b0362a;
+}
+.maker-action-btn.fix:hover {
+  background: #fdeae7;
+  border-color: #da8c80;
+}
+
+/* Pre-Run Readiness Checklist */
+.maker-checklist {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 20px 18px;
+}
+.maker-check-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 12px;
+  border-top: 1px solid #eaf1ef;
+  font-size: .82rem;
+  font-weight: 600;
+  color: #23464e;
+  border-radius: 10px;
+  transition: background-color .15s ease;
+}
+.maker-check-item:first-child {
+  border-top: 0;
+}
+.maker-check-item:hover {
+  background: #f2faf8;
+}
+.maker-check-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .9rem;
+  flex-shrink: 0;
+}
+.maker-check-icon.ok {
+  background: #e0f5ed;
+  color: #178268;
+}
+.maker-check-icon.warn {
+  background: #fff3df;
+  color: #b87314;
+}
+.maker-check-icon.info {
+  background: #e3f3f6;
+  color: #087c8b;
+}
+
+/* Static section preview body */
+.maker-preview-body {
+  padding: 0 22px 22px;
+  color: #36545a;
+  font-size: .88rem;
+  line-height: 1.6;
+}
+.maker-preview-body p {
+  margin: 0;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1180px) {
+  .maker-dashboard-page .pc-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .maker-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .maker-mobile-toggle {
+    display: inline-flex;
+  }
+  .maker-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1030;
+    background: rgba(5, 34, 43, .45);
+    backdrop-filter: blur(2px);
+  }
+  .maker-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 1040;
+    transform: translateX(-100%);
+    transition: transform .22s ease;
+  }
+  .maker-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+}
+@media (max-width: 560px) {
+  .maker-dashboard-page .pc-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 21px;
+    border-radius: 16px;
+  }
+  .maker-dashboard-page .pc-heading h1 {
+    font-size: 1.38rem;
+  }
+  .maker-dashboard-page .pc-stats {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+  .maker-dashboard-page .pc-stats article {
+    min-height: 94px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .maker-dashboard-page .pc-stats article,
+  .maker-dashboard-page .pc-primary,
+  .maker-dashboard-page .pc-table-wrap tbody tr,
+  .maker-check-item,
+  .maker-nav-item,
+  .maker-sidebar {
+    transition: none;
+  }
+}

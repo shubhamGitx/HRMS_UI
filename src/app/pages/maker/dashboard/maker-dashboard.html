@@ -1,37 +1,172 @@
-<div class="hrms-dashboard-layout">
-  <div class="hrms-main-wrapper">
-    <header class="hrms-topbar">
-      <div class="topbar-left"></div>
-      <div class="topbar-right">
-        <div class="topbar-datetime"><i class="bi bi-calendar3 me-1"></i> {{ currentDateTime }}</div>
-        <div class="topbar-divider"></div>
-        <div class="topbar-profile" (click)="$event.stopPropagation()">
-          <div class="profile-trigger" (click)="toggleProfileMenu($event)">
-            <div class="profile-avatar-circle admin-avatar">
-              <svg viewBox="0 0 64 64" width="36" height="36" class="avatar-svg">
-                <circle cx="32" cy="32" r="32" fill="#e2e8f0"/>
-                <circle cx="32" cy="24" r="13" fill="#1e293b"/>
-                <circle cx="32" cy="25" r="10" fill="#fcd34d"/>
-                <path d="M22 24c0-5 4-9 10-9s10 4 10 9c0 1-1 2-2 2h-16c-1 0-2-1-2-2z" fill="#0f172a"/>
-                <path d="M14 58c0-10 8-18 18-18s18 8 18 18z" fill="#1e293b"/>
-                <polygon points="32,40 27,50 32,58 37,50" fill="#ffffff"/>
-                <polygon points="32,44 30,50 32,56 34,50" fill="#0284c7"/>
-              </svg>
+<app-officials-layout [items]="sidebarItems" [activeKey]="activeMenu()" roleLabel="Maker (SMAKER)" workspaceLabel="MAKER WORKSPACE" footerOffice="PATDD0001 · Vikas Bhawan" footerPeriod="Nov 2026 Cycle" (itemSelected)="selectMenu($event)">
+        <div class="payroll-admin maker-dashboard-page">
+          <nav class="pc-crumb">
+            <span>Home</span>
+            <i class="bi bi-chevron-right"></i>
+            <span>Payroll</span>
+            <i class="bi bi-chevron-right"></i>
+            <b>{{ activeMenu() === 'dashboard' ? 'Maker Payroll Dashboard' : activeMenuItem.label }}</b>
+          </nav>
+
+          <ng-container *ngIf="activeMenu() === 'dashboard'; else staticSectionView">
+            <header class="pc-heading">
+              <div>
+                <span class="pc-kicker">CONTRACTUAL PAYROLL · MAKER WORKSPACE</span>
+                <h1>Maker Payroll Dashboard — Nov 2026 (Cutoff: 25th)</h1>
+                <p>Prepare monthly regular and supplementary payroll bills, address checker returns, and verify pre-run readiness.</p>
+              </div>
+              <div class="maker-hero-actions">
+                <span class="maker-lock-pill">
+                  <i class="bi bi-check-circle-fill"></i> Attendance Locked by DDO
+                </span>
+                <button type="button" class="pc-primary" (click)="onGenerateRegularBill()">
+                  <i class="bi bi-plus-lg"></i> Generate Regular Bill
+                </button>
+              </div>
+            </header>
+
+            <section class="pc-stats">
+              <article
+                *ngFor="let card of statCards"
+                [class.teal]="card.tone === 'teal'"
+                [class.amber]="card.tone === 'amber'"
+                [class.danger]="card.tone === 'danger'"
+              >
+                <span>{{ card.label }}</span>
+                <strong>{{ card.value }}</strong>
+                <small>{{ card.sublabel }}</small>
+              </article>
+            </section>
+
+            <div class="maker-return-banner" role="alert">
+              <div class="maker-return-copy">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <span><strong>Checker Return Notice:</strong> {{ returnNotice.message }}</span>
+              </div>
+              <button
+                type="button"
+                class="maker-fix-link"
+                (click)="onBatchAction('Fix', returnNotice.billNo)"
+              >
+                <i class="bi bi-box-arrow-up-right"></i> Fix Now
+              </button>
             </div>
-            <div class="profile-info"><span class="profile-name">{{ user?.userName || user?.userId }}</span><span class="profile-role">Maker (SMAKER)</span></div>
-            <i class="bi bi-chevron-down profile-chevron"></i>
-          </div>
-          <div class="profile-dropdown-menu" [class.show]="profileMenuOpen">
-            <div class="dropdown-user-header">
-              <div class="dropdown-name-row"><strong class="dropdown-name">{{ user?.userName }}</strong><span class="dropdown-emp-badge"><i class="bi bi-person-badge"></i> {{ user?.userId }}</span></div>
-              <div class="dropdown-designation-row"><i class="bi bi-briefcase"></i><span>Maker (SMAKER)</span></div>
+
+            <div class="maker-feedback-bar" *ngIf="actionMessage()" role="status">
+              <span>{{ actionMessage() }}</span>
+              <button type="button" class="maker-feedback-close" (click)="dismissActionMessage()" aria-label="Dismiss notice">
+                <i class="bi bi-x-lg"></i>
+              </button>
             </div>
-            <div class="dropdown-divider"></div>
-            <a class="dropdown-link logout-link" (click)="onLogout()"><i class="bi bi-box-arrow-right"></i> Logout</a>
-          </div>
+
+            <section class="maker-main-grid">
+              <article class="pc-card">
+                <div class="pc-section-title">
+                  <div>
+                    <h2>Active &amp; Recent Payroll Batches</h2>
+                    <p>Current cycle drafts, checker-returned batches, and disbursed bills.</p>
+                  </div>
+                </div>
+                <div class="pc-table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Bill No</th>
+                        <th>Type</th>
+                        <th class="num">Staff</th>
+                        <th class="num">Net Payable (₹)</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let batch of payrollBatches">
+                        <td><strong>{{ batch.billNo }}</strong></td>
+                        <td>{{ batch.type }}</td>
+                        <td class="num">{{ batch.staffCount }}</td>
+                        <td class="num maker-amount">{{ batch.netPayable }}</td>
+                        <td>
+                          <span
+                            class="maker-status-badge"
+                            [class.draft]="batch.status === 'DRAFT'"
+                            [class.returned]="batch.status === 'RETURNED'"
+                            [class.paid]="batch.status === 'PAID'"
+                          >
+                            {{ batch.status }}
+                          </span>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            class="maker-action-btn"
+                            [class.submit]="batch.actionLabel === 'Submit'"
+                            [class.fix]="batch.actionLabel === 'Fix'"
+                            (click)="onBatchAction(batch.actionLabel, batch.billNo)"
+                          >
+                            {{ batch.actionLabel }}
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+
+              <article class="pc-card">
+                <div class="pc-section-title">
+                  <div>
+                    <h2>Pre-Run Readiness Checklist</h2>
+                    <p>Payroll gate checks before submitting to Checker.</p>
+                  </div>
+                </div>
+                <div class="maker-checklist">
+                  <div class="maker-check-item" *ngFor="let item of readinessChecklist">
+                    <span
+                      class="maker-check-icon"
+                      [class.ok]="item.tone === 'ok'"
+                      [class.warn]="item.tone === 'warn'"
+                      [class.info]="item.tone === 'info'"
+                    >
+                      <i class="bi" [ngClass]="item.icon"></i>
+                    </span>
+                    <span>{{ item.label }}</span>
+                  </div>
+                </div>
+              </article>
+            </section>
+          </ng-container>
+
+          <ng-template #staticSectionView>
+            <header class="pc-heading">
+              <div>
+                <span class="pc-kicker">CONTRACTUAL PAYROLL · STATIC PREVIEW</span>
+                <h1>{{ activeMenuItem.label }}</h1>
+                <p>Static preview workspace for {{ activeMenuItem.label }} in the Nov 2026 payroll cycle.</p>
+              </div>
+              <div class="maker-hero-actions">
+                <button type="button" class="pc-primary" (click)="selectMenu('dashboard')">
+                  <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </button>
+              </div>
+            </header>
+
+            <section class="pc-card maker-static-preview">
+              <div class="pc-section-title">
+                <div>
+                  <h2>{{ activeMenuItem.label }}</h2>
+                  <p>Static placeholder view — ready for API integration when this module is connected.</p>
+                </div>
+              </div>
+              <div class="maker-preview-body" [ngSwitch]="activeMenu()">
+                <p *ngSwitchCase="'attendance'">DDO Attendance Lock is verified for <strong>41 / 41</strong> active contractual employees for Nov 2026 (Cutoff: 25th).</p>
+                <p *ngSwitchCase="'adjustments'">Current cycle holds <strong>5 monthly adjustments</strong>: 3 Arrears and 2 Recoveries staged for NOV-2026-REG-01.</p>
+                <p *ngSwitchCase="'generate-bill'">Regular payroll draft <strong>NOV-2026-REG-01</strong> covers 41 staff with net payable <strong>₹14,82,450</strong>.</p>
+                <p *ngSwitchCase="'supplementary'">2 bounced salary slips are queued for a supplementary bill alongside returned batch <strong>OCT-2026-SUP-01</strong>.</p>
+                <p *ngSwitchCase="'returned-bills'">1 returned bill (<strong>OCT-2026-SUP-01</strong>, ₹64,200) requires verification of EPF cap for Rajesh Kumar (DEPT-2024-019).</p>
+                <p *ngSwitchCase="'bill-history'">Showing 3 static payroll batches across Nov 2026 and Oct 2026 cycles (1 Draft, 1 Returned, 1 Paid).</p>
+              </div>
+            </section>
+          </ng-template>
         </div>
-      </div>
-    </header>
-    <main class="hrms-content-area"></main>
-  </div>
-</div>
+
+</app-officials-layout>

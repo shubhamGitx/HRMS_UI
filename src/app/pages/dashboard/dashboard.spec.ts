@@ -70,10 +70,17 @@ describe('SMAKER dashboard', () => {
     session.clear();
   });
 
-  it('keeps the shell blank even with an admin query and an existing module path', () => {
+  it('renders the static maker payroll dashboard and sidebar without HTTP calls', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('app-sidebar')).toBeNull();
-    expect(element.querySelector('.hrms-content-area')?.children.length).toBe(0);
+    expect(element.querySelector('.maker-sidebar')).not.toBeNull();
+    expect(element.querySelectorAll('.maker-nav-item').length).toBe(7);
+    expect(element.textContent).toContain('Attendance Status');
+    expect(element.textContent).toContain('Returned Bills');
+    expect(element.querySelector('.maker-dashboard-page')).not.toBeNull();
+    expect(element.textContent).toContain('Maker Payroll Dashboard — Nov 2026 (Cutoff: 25th)');
+    expect(element.textContent).toContain('NOV-2026-REG-01');
+    expect(element.textContent).toContain('Pre-Run Readiness Checklist');
     expect(element.querySelector('.topbar-search-box')).toBeNull();
     expect(element.querySelector('.notification-bell-btn')).toBeNull();
     expect(element.querySelector('.profile-role')?.textContent).toContain('Maker (SMAKER)');

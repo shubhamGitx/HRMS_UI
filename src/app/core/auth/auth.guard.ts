@@ -12,6 +12,11 @@ export const authGuard: CanActivateFn = (route) => {
     if (session.isMaker && route.paramMap.has('section')) {
       return router.createUrlTree(['/dashboard'], { queryParams: { role: 'maker' } });
     }
+    if (session.isMaker && route.queryParamMap.get('role') !== 'maker') {
+      return router.createUrlTree(['/dashboard'], {
+        queryParams: { ...route.queryParams, role: 'maker' },
+      });
+    }
     return true;
   }
   return router.createUrlTree(['/login'], { queryParams: { role: 'employee' } });

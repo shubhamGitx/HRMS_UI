@@ -1,0 +1,23 @@
+      <aside class="maker-sidebar" [class.mobile-open]="mobileOpen" aria-label="Official workspace navigation">
+        <div class="maker-sidebar-header">
+          <span class="maker-sidebar-kicker">{{ workspaceLabel }}</span>
+          <strong>Contractual Payroll</strong>
+        </div>
+
+        <nav class="maker-sidebar-nav">
+          <button
+            type="button"
+            class="maker-nav-item"
+            *ngFor="let item of visibleItems"
+            [class.active]="activeKey === item.key"
+            (click)="selectItem(item.key)"
+          >
+            <i class="bi maker-nav-icon" [ngClass]="item.icon"></i>
+            <span class="maker-nav-label">{{ item.label }}</span>
+            <span *ngIf="item.dotTone === 'green'" class="maker-nav-dot" aria-label="Ready"></span>
+            <span *ngIf="item.badgeCount" class="maker-nav-badge">{{ item.badgeCount }}</span>
+          </button>
+        </nav>
+
+        <ng-content select="[official-sidebar-footer]"></ng-content>
+      </aside>
