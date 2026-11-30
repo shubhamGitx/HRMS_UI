@@ -1,0 +1,133 @@
+<app-pay-matrix-dialog [title]="'Bulk Revise Pay Matrix' | translate" [wide]="true" [busy]="busy()" (closed)="closed.emit()">
+  <div class="pm-stack">
+
+    @if (errorKey()) {
+      <div class="pm-alert error">{{ errorKey() | translate }}</div>
+    }
+
+    @if (step() === 'form') {
+      <form class="pm-stack" [formGroup]="form" (ngSubmit)="runCheck()" novalidate>
+        <div class="pm-grid">
+          <div class="pm-field">
+            <label for="bk-from">{{ 'Common New Effective From' | translate }} <span class="req">*</span></label>
+            <input id="bk-from" class="pm-input" type="date" formControlName="effectiveFrom" [class.invalid]="dateError()" />
+            @if (dateError(); as msg) { <span class="pm-error">{{ msg | translate }}</span> }
+          </div>
+          <div class="pm-field">
+            <label for="bk-order">{{ 'Government Order Reference' | translate }}</label>
+            <input id="bk-order" class="pm-input" type="text" formControlName="orderReference" maxlength="100" />
+          </div>
+          <div class="pm-field full">
+            <label for="bk-remarks">{{ 'Remarks' | translate }}</label>
+            <textarea id="bk-remarks" class="pm-input" formControlName="remarks" maxlength="500"></textarea>
+          </div>
+        </div>
+
+        <div class="pm-scroll">
+          <table class="pm-table">
+            <thead>
+              <tr>
+                <th>{{ 'Level' | translate }}</th>
+                <th>{{ 'Cell' | translate }}</th>
+                <th class="num">{{ 'Current Amount' | translate }}</th>
+                <th>{{ 'Current From' | translate }}</th>
+                <th>{{ 'New Sanctioned Amount (₹)' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of records(); track r.payMatrixId) {
+                <tr>
+                  <td>{{ r.levelCode }}</td>
+                  <td>{{ r.cellNo }}</td>
+                  <td class="num">{{ r.sanctionedAmount | pmMoney: language.langCode() }}</td>
+                  <td>{{ r.effectiveFrom | pmDate: language.langCode() }}</td>
+                  <td>
+                    <input class="pm-input amount" type="number" min="0" step="0.01"
+                           [value]="amountOf(r.payMatrixId)" (input)="setAmount(r.payMatrixId, $event)"
+                           [class.invalid]="missingAmount(r.payMatrixId)"
+                           [attr.aria-label]="('New Sanctioned Amount (₹)' | translate) + ' ' + r.levelCode + '/' + r.cellNo" />
+                    @if (missingAmount(r.payMatrixId)) {
+                      <div class="pm-error">{{ 'Amount must be greater than zero.' | translate }}</div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pm-alert info">
+          {{ 'Each selected record is checked separately. Nothing is saved unless every record is valid.' | translate }}
+        </div>
+
+        <div class="pm-actions">
+          <button type="button" class="pm-btn" (click)="closed.emit()">{{ 'Cancel' | translate }}</button>
+          <button type="submit" class="pm-btn primary" [disabled]="busy()">
+            @if (checking()) { <span class="pm-spinner"></span> }
+            {{ 'Check and Review' | translate }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      @if (check(); as c) {
+        @if (c.canSubmit) {
+          <div class="pm-alert ok">{{ 'All selected records can be revised. Review the changes and confirm.' | translate }}</div>
+        } @else {
+          <div class="pm-alert error">
+            {{ 'Some records cannot be revised. Nothing was saved.' | translate }}
+            ({{ invalidCount() }})
+          </div>
+        }
+        @if (c.fieldErrors['effectiveFrom']) {
+          <div class="pm-alert error">{{ c.fieldErrors['effectiveFrom'] | translate }}</div>
+        }
+
+        <div class="pm-scroll">
+          <table class="pm-table">
+            <thead>
+              <tr>
+                <th>{{ 'Level' | translate }}</th>
+                <th>{{ 'Cell' | translate }}</th>
+                <th class="num">{{ 'Old value' | translate }}</th>
+                <th class="num">{{ 'New amount' | translate }}</th>
+                <th>{{ 'New version starts' | translate }}</th>
+                <th>{{ 'Result' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of reviewRows(); track item.payMatrixId) {
+                <tr [class.bad]="!item.eligible">
+                  <td>{{ item.levelCode }}</td>
+                  <td>{{ item.cellNo }}</td>
+                  <td class="num">{{ item.currentAmount | pmMoney: language.langCode() }}</td>
+                  <td class="num">{{ item.revisedAmount | pmMoney: language.langCode() }}</td>
+                  <td>{{ form.controls.effectiveFrom.value | pmDate: language.langCode() }}</td>
+                  <td>
+                    @if (item.eligible) {
+                      <span class="pm-badge current">{{ 'Can be revised' | translate }}</span>
+                    } @else {
+                      <span class="pm-badge expired bad-badge">{{ 'Cannot be revised' | translate }}</span>
+                      <ul class="reasons">
+                        @for (e of item.errors; track e) {
+                          <li>{{ e | translate }}</li>
+                        }
+                      </ul>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pm-actions">
+          <button type="button" class="pm-btn" (click)="back()" [disabled]="busy()">{{ 'Back' | translate }}</button>
+          <button type="button" class="pm-btn primary" (click)="confirm()" [disabled]="busy() || !c.canSubmit">
+            @if (saving()) { <span class="pm-spinner"></span> }
+            {{ 'Confirm Bulk Revision' | translate }}
+          </button>
+        </div>
+      }
+    }
+  </div>
+</app-pay-matrix-dialog>

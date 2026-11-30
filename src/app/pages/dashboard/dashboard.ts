@@ -22,6 +22,7 @@ import { ContractEntryComponent } from '../admin/contract-entry/contract-entry';
 import { AttendanceComponent } from '../admin/attendance/attendance';
 import { SalaryConfigurationComponent } from '../admin/payroll/salary-configuration';
 import { PayComponentsMasterComponent } from '../admin/payroll/pay-components-master';
+import { PayMatrixPageComponent } from '../admin/payroll/pay-matrix/page/pay-matrix-page';
 
 export interface QuickActionItem {
   id: string;
@@ -68,7 +69,8 @@ export interface ContractTimelinePeriod {
     ContractEntryComponent,
     AttendanceComponent,
     SalaryConfigurationComponent,
-    PayComponentsMasterComponent
+    PayComponentsMasterComponent,
+    PayMatrixPageComponent
   ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',

@@ -1,0 +1,120 @@
+<app-pay-matrix-dialog [title]="('Version History' | translate) + ' - ' + levelCode() + ' / ' + cellNo()" [wide]="true" (closed)="closed.emit()">
+  <div class="pm-stack">
+    @if (loading()) {
+      <div class="pm-hint"><span class="pm-spinner"></span> {{ 'Loading...' | translate }}</div>
+    }
+    @if (errorKey()) {
+      <div class="pm-alert error">
+        {{ errorKey() | translate }}
+        <button type="button" class="pm-btn small" (click)="load()">{{ 'Retry' | translate }}</button>
+      </div>
+    }
+
+    @if (!loading() && !errorKey()) {
+      <section>
+        <h3>{{ 'Versions (oldest first)' | translate }}</h3>
+        <div class="pm-scroll">
+          <table class="pm-table">
+            <thead>
+              <tr>
+                <th>{{ 'Pay Matrix ID' | translate }}</th>
+                <th>{{ 'Level' | translate }}</th>
+                <th>{{ 'Cell' | translate }}</th>
+                <th class="num">{{ 'Amount' | translate }}</th>
+                <th>{{ 'Effective From' | translate }}</th>
+                <th>{{ 'Effective To' | translate }}</th>
+                <th>{{ 'Status' | translate }}</th>
+                <th>{{ 'Details' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (v of versions(); track v.payMatrixId) {
+                <tr [class.now]="v.status === 'CURRENT'">
+                  <td>{{ v.payMatrixId }}</td>
+                  <td>{{ v.levelCode }}</td>
+                  <td>{{ v.cellNo }}</td>
+                  <td class="num">{{ v.sanctionedAmount | pmMoney: language.langCode() }}</td>
+                  <td>{{ v.effectiveFrom | pmDate: language.langCode() }}</td>
+                  <td>{{ v.effectiveTo ? (v.effectiveTo | pmDate: language.langCode()) : ('Open ended' | translate) }}</td>
+                  <td>
+                    <span class="pm-badge" [class.current]="v.status === 'CURRENT'" [class.upcoming]="v.status === 'UPCOMING'" [class.expired]="v.status === 'EXPIRED'">{{ statusLabelKey(v.status) | translate }}</span>
+                    @if (v.status === 'CURRENT') { <span class="now-tag">{{ 'Current version' | translate }}</span> }
+                  </td>
+                  <td>
+                    <button type="button" class="pm-btn small" (click)="toggle(v.payMatrixId)" [attr.aria-expanded]="expandedId() === v.payMatrixId">
+                      {{ (expandedId() === v.payMatrixId ? 'Hide' : 'View') | translate }}
+                    </button>
+                  </td>
+                </tr>
+                @if (expandedId() === v.payMatrixId) {
+                  <tr class="expand">
+                    <td colspan="8">
+                      <div class="detail">
+                        <div class="counts">
+                          <span><strong>{{ v.dependencies.employeeCount }}</strong> {{ 'Employees' | translate }}</span>
+                          <span><strong>{{ v.dependencies.salaryConfigCount }}</strong> {{ 'Salary configurations' | translate }}</span>
+                          <span><strong>{{ v.dependencies.payrollReferenceCount }}</strong> {{ 'Payroll references' | translate }}</span>
+                          <span><strong>{{ v.dependencies.approvedPayrollCount }}</strong> {{ 'Approved payroll' | translate }}</span>
+                        </div>
+                        <div>{{ 'Government Order Reference' | translate }}: <strong>{{ v.orderReference || '-' }}</strong></div>
+                        <div>{{ 'Remarks' | translate }}: <strong>{{ v.remarks || '-' }}</strong></div>
+                        <div>{{ 'Audit entries' | translate }}: <strong>{{ auditFor(v.payMatrixId).length }}</strong></div>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h3>{{ 'Audit trail (newest first)' | translate }}</h3>
+        @if (audit().length === 0) {
+          <div class="pm-hint">{{ 'No audit entries yet. Entries are added when records are created, edited, revised or corrected.' | translate }}</div>
+        } @else {
+          <div class="pm-scroll">
+            <table class="pm-table">
+              <thead>
+                <tr>
+                  <th>{{ 'Operation' | translate }}</th>
+                  <th>{{ 'Pay Matrix ID' | translate }}</th>
+                  <th>{{ 'Changes' | translate }}</th>
+                  <th>{{ 'Reason' | translate }}</th>
+                  <th>{{ 'Performed by' | translate }}</th>
+                  <th>{{ 'Performed on' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (a of audit(); track a.auditId) {
+                  <tr>
+                    <td><span class="pm-badge upcoming">{{ auditActionKey(a.action) | translate }}</span></td>
+                    <td>{{ a.payMatrixId }}@if (a.relatedPayMatrixId) { <span class="pm-hint"> ↔ {{ a.relatedPayMatrixId }}</span> }</td>
+                    <td>
+                      @for (c of changes(a); track c.labelKey) {
+                        <div class="change">
+                          <span class="lbl">{{ c.labelKey | translate }}:</span>
+                          @if (c.oldText) { <span class="old">{{ c.oldText }}</span> → }
+                          <strong>{{ c.newText }}</strong>
+                        </div>
+                      }
+                      @if (a.orderReference) { <div class="pm-hint">{{ 'Government Order Reference' | translate }}: {{ a.orderReference }}</div> }
+                    </td>
+                    <td>{{ a.reason || '-' }}</td>
+                    <td>{{ a.performedBy }}</td>
+                    <td>{{ a.performedAt | pmDateTime: language.langCode() }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+
+    <div class="pm-actions">
+      <button type="button" class="pm-btn primary" (click)="closed.emit()">{{ 'Close' | translate }}</button>
+    </div>
+  </div>
+</app-pay-matrix-dialog>

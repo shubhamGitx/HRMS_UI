@@ -1,0 +1,79 @@
+<app-pay-matrix-dialog [title]="'Pay Matrix Details' | translate" [wide]="true" (closed)="closed.emit()">
+  <div class="pm-stack">
+    @if (loading()) {
+      <div class="pm-hint"><span class="pm-spinner"></span> {{ 'Loading...' | translate }}</div>
+    }
+    @if (errorKey()) {
+      <div class="pm-alert error">{{ errorKey() | translate }}</div>
+    }
+
+    @if (current(); as r) {
+      <section>
+        <h3>{{ 'Record' | translate }}</h3>
+        <dl class="facts">
+          <dt>{{ 'Pay Matrix ID' | translate }}</dt><dd>{{ r.payMatrixId }}</dd>
+          <dt>{{ 'Level' | translate }}</dt><dd>{{ r.levelCode }}</dd>
+          <dt>{{ 'Cell' | translate }}</dt><dd>{{ r.cellNo }}</dd>
+          <dt>{{ 'Sanctioned Amount' | translate }}</dt><dd>{{ r.sanctionedAmount | pmMoney: language.langCode() }}</dd>
+          <dt>{{ 'Effective From' | translate }}</dt><dd>{{ r.effectiveFrom | pmDate: language.langCode() }}</dd>
+          <dt>{{ 'Effective To' | translate }}</dt>
+          <dd>{{ r.effectiveTo ? (r.effectiveTo | pmDate: language.langCode()) : ('Open ended' | translate) }}</dd>
+          <dt>{{ 'Status' | translate }}</dt>
+          <dd><span class="pm-badge" [class.current]="r.status === 'CURRENT'" [class.upcoming]="r.status === 'UPCOMING'" [class.expired]="r.status === 'EXPIRED'">{{ statusLabelKey(r.status) | translate }}</span></dd>
+          <dt>{{ 'Latest version' | translate }}</dt><dd>{{ (r.isLatestVersion ? 'Yes' : 'No') | translate }}</dd>
+          <dt>{{ 'Government Order Reference' | translate }}</dt><dd>{{ r.orderReference || '-' }}</dd>
+          <dt>{{ 'Remarks' | translate }}</dt><dd>{{ r.remarks || '-' }}</dd>
+        </dl>
+      </section>
+
+      <section>
+        <h3>{{ 'Where this record is used' | translate }}</h3>
+        <div class="counts">
+          <div class="count"><strong>{{ r.dependencies.employeeCount }}</strong><span>{{ 'Employees' | translate }}</span></div>
+          <div class="count"><strong>{{ r.dependencies.salaryConfigCount }}</strong><span>{{ 'Salary configurations' | translate }}</span></div>
+          <div class="count"><strong>{{ r.dependencies.payrollReferenceCount }}</strong><span>{{ 'Payroll references' | translate }}</span></div>
+          <div class="count"><strong>{{ r.dependencies.approvedPayrollCount }}</strong><span>{{ 'Approved payroll' | translate }}</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h3>{{ 'What is allowed' | translate }}</h3>
+        <div class="pm-scroll">
+          <table class="pm-table">
+            <tbody>
+              <tr>
+                <td>{{ 'Revise' | translate }}</td>
+                <td>
+                  <span class="pm-badge" [class.current]="r.allowedActions.revise.allowed" [class.expired]="!r.allowedActions.revise.allowed">{{ (r.allowedActions.revise.allowed ? 'Allowed' : 'Blocked') | translate }}</span>
+                  @for (reason of r.allowedActions.revise.reasons; track reason) { <div class="why">{{ reason | translate }}</div> }
+                </td>
+              </tr>
+              <tr>
+                <td>{{ 'Correction' | translate }}</td>
+                <td>
+                  <span class="pm-badge" [class.current]="r.allowedActions.correct.allowed" [class.expired]="!r.allowedActions.correct.allowed">{{ (r.allowedActions.correct.allowed ? 'Allowed' : 'Blocked') | translate }}</span>
+                  @for (reason of r.allowedActions.correct.reasons; track reason) { <div class="why">{{ reason | translate }}</div> }
+                </td>
+              </tr>
+              <tr>
+                <td>{{ 'Correction of dates' | translate }}</td>
+                <td>
+                  <span class="pm-badge" [class.current]="r.allowedActions.correctDates.allowed" [class.expired]="!r.allowedActions.correctDates.allowed">{{ (r.allowedActions.correctDates.allowed ? 'Allowed' : 'Blocked') | translate }}</span>
+                  @for (reason of r.allowedActions.correctDates.reasons; track reason) { <div class="why">{{ reason | translate }}</div> }
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="pm-hint">{{ 'These rules come from the server. Your role may also limit which buttons you see.' | translate }}</p>
+      </section>
+    }
+
+    <div class="pm-actions">
+      <button type="button" class="pm-btn" (click)="historyRequested.emit(current())">
+        <i class="bi bi-clock-history"></i> {{ 'View History' | translate }}
+      </button>
+      <button type="button" class="pm-btn primary" (click)="closed.emit()">{{ 'Close' | translate }}</button>
+    </div>
+  </div>
+</app-pay-matrix-dialog>

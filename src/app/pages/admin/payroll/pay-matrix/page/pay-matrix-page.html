@@ -1,0 +1,293 @@
+<main class="payroll-admin pay-matrix-page">
+  @if (!permissions.canView) {
+    <div class="pm-alert warn">{{ 'You are not authorized to view the Pay Matrix.' | translate }}</div>
+  } @else {
+
+    <nav class="pc-crumb">
+      <a routerLink="/dashboard" [queryParams]="{ role: 'admin' }">{{ 'Home' | translate }}</a
+      ><i class="bi bi-chevron-right"></i><span>{{ 'Masters' | translate }}</span
+      ><i class="bi bi-chevron-right"></i><b>{{ 'Pay Matrix' | translate }}</b>
+    </nav>
+
+    <header class="pc-heading">
+      <div>
+        <span class="pc-kicker">{{ 'PAYROLL MASTER DATA' | translate }}</span>
+        <h1>{{ 'Pay Matrix Master' | translate }}</h1>
+        <p>{{ 'Sanctioned amounts by Level and Cell, with full version history.' | translate }}</p>
+      </div>
+      <div class="pm-hero-actions">
+        <button type="button" class="pm-hero-ghost" (click)="refresh()" [disabled]="loading()">
+          <i class="bi bi-arrow-clockwise"></i> {{ 'Refresh' | translate }}
+        </button>
+        @if (permissions.canRevise && caps.bulkRevise) {
+          <button type="button" class="pm-hero-ghost" (click)="openBulk()" [disabled]="selectedCount() === 0">
+            <i class="bi bi-layers"></i> {{ 'Bulk Revise' | translate }} ({{ selectedCount() }})
+          </button>
+        }
+        @if (permissions.canCreate) {
+          <button type="button" class="pc-primary pm-hero-primary" (click)="openCreate()">
+            <i class="bi bi-plus-lg"></i> {{ 'Add Pay Matrix' | translate }}
+          </button>
+        }
+      </div>
+    </header>
+
+    @if (toast(); as t) {
+      <div class="pm-alert toast" [class.ok]="t.type === 'ok'" [class.error]="t.type === 'error'" [class.warn]="t.type === 'warn'" role="status">
+        <span>{{ t.text }}</span>
+        <button type="button" class="toast-x" (click)="dismissToast()" [attr.aria-label]="'Close' | translate"><i class="bi bi-x-lg"></i></button>
+      </div>
+    }
+
+    @if (summary(); as s) {
+      <section class="pc-stats">
+        <article>
+          <span>{{ 'Levels' | translate }}</span>
+          <strong>{{ s.totalLevels }}</strong>
+          <small>{{ 'Pay matrix grades' | translate }}</small>
+        </article>
+        @if (s.activeCells !== undefined) {
+          <article>
+            <span>{{ 'Active cells' | translate }}</span>
+            <strong>{{ s.activeCells }}</strong>
+            <small>{{ 'Sanctioned steps' | translate }}</small>
+          </article>
+        }
+        <article>
+          <span>{{ 'Total records' | translate }}</span>
+          <strong>{{ s.totalRecords }}</strong>
+          <small>{{ 'All versions' | translate }}</small>
+        </article>
+        <article class="green">
+          <span>{{ 'Current' | translate }}</span>
+          <strong>{{ s.currentRecords }}</strong>
+          <small>{{ 'Active in payroll' | translate }}</small>
+        </article>
+        <article class="teal">
+          <span>{{ 'Upcoming' | translate }}</span>
+          <strong>{{ s.upcomingRecords }}</strong>
+          <small>{{ 'Scheduled revisions' | translate }}</small>
+        </article>
+        <article class="amber">
+          <span>{{ 'Expired' | translate }}</span>
+          <strong>{{ s.expiredRecords }}</strong>
+          <small>{{ 'Closed versions' | translate }}</small>
+        </article>
+      </section>
+    }
+
+    @if (selectedCount() > 0) {
+      <div class="pm-alert info selection">
+        <span><i class="bi bi-check2-square"></i> {{ selectedCount() }} {{ 'record(s) selected' | translate }}</span>
+        <button type="button" class="pm-btn small" (click)="clearSelection()">{{ 'Clear Selection' | translate }}</button>
+      </div>
+    }
+
+    @if (loadErrorKey()) {
+      <div class="pm-alert error">
+        <span>{{ loadErrorKey() | translate }}</span>
+        <button type="button" class="pm-btn small" (click)="load()">{{ 'Retry' | translate }}</button>
+      </div>
+    }
+
+    <section class="pc-card" [class.dim]="loading()">
+      <div class="pc-filters">
+        <div class="pm-filter-field">
+          <label for="pm-search">{{ 'Search by Level' | translate }}</label>
+          <div class="pc-search">
+            <i class="bi bi-search"></i>
+            <input
+              id="pm-search"
+              type="search"
+              [value]="search()"
+              (input)="onSearchInput($event)"
+              [placeholder]="'e.g. L1' | translate"
+            />
+          </div>
+        </div>
+        <div class="pm-filter-field">
+          <label for="pm-cellf">{{ 'Cell' | translate }}</label>
+          <input
+            id="pm-cellf"
+            class="pm-filter-input"
+            type="number"
+            min="1"
+            [value]="cellFilter()"
+            (input)="onCellInput($event)"
+            [placeholder]="'All cells' | translate"
+          />
+        </div>
+        <div class="pm-filter-field">
+          <label for="pm-statusf">{{ 'Status' | translate }}</label>
+          <select id="pm-statusf" class="pm-filter-select" [value]="statusFilter()" (change)="onStatusChange($event)">
+            <option value="">{{ 'All' | translate }}</option>
+            <option value="CURRENT">{{ 'Current' | translate }}</option>
+            <option value="UPCOMING">{{ 'Upcoming' | translate }}</option>
+            <option value="EXPIRED">{{ 'Expired' | translate }}</option>
+          </select>
+        </div>
+        <div class="pm-filter-action">
+          <button type="button" class="pc-secondary pm-clear-btn" (click)="clearFilters()" [disabled]="!hasFilters()">
+            <i class="bi bi-x-circle"></i> {{ 'Clear Filters' | translate }}
+          </button>
+        </div>
+      </div>
+
+      <div class="pc-section-title">
+        <div>
+          <h2>{{ 'Pay Matrix Catalogue' | translate }}</h2>
+          <p>{{ 'Effective-dated pay levels and cells governing Basic Pay calculations.' | translate }}</p>
+        </div>
+      </div>
+
+      <div class="pc-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              @if (permissions.canRevise && caps.bulkRevise) {
+                <th class="chk">
+                  <input
+                    type="checkbox"
+                    [checked]="allPageSelected()"
+                    [disabled]="selectableOnPage().length === 0"
+                    (change)="selectAllOnPage()"
+                    [attr.aria-label]="'Select All' | translate"
+                  />
+                </th>
+              }
+              <th>{{ 'Level' | translate }}</th>
+              <th>{{ 'Cell' | translate }}</th>
+              <th class="right">{{ 'Sanctioned Amount' | translate }}</th>
+              <th>{{ 'Effective From' | translate }}</th>
+              <th>{{ 'Effective To' | translate }}</th>
+              <th>{{ 'Status' | translate }}</th>
+              <th class="right">{{ 'Employees' | translate }}</th>
+              <th>{{ 'Actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of items(); track r.payMatrixId) {
+              <tr [class.picked]="isSelected(r.payMatrixId)">
+                @if (permissions.canRevise && caps.bulkRevise) {
+                  <td class="chk">
+                    <input
+                      type="checkbox"
+                      [checked]="isSelected(r.payMatrixId)"
+                      [disabled]="!r.allowedActions.revise.allowed"
+                      (change)="toggleRow(r)"
+                      [attr.title]="r.allowedActions.revise.allowed ? null : (r.allowedActions.revise.reasons[0] | translate)"
+                      [attr.aria-label]="('Select' | translate) + ' ' + r.levelCode + '/' + r.cellNo"
+                    />
+                  </td>
+                }
+                <td><strong>{{ r.levelCode }}</strong></td>
+                <td><span class="pm-cell-pill">{{ r.cellNo }}</span></td>
+                <td class="right pm-amount">{{ r.sanctionedAmount | pmMoney: language.langCode() }}</td>
+                <td>{{ r.effectiveFrom | pmDate: language.langCode() }}</td>
+                <td>{{ r.effectiveTo ? (r.effectiveTo | pmDate: language.langCode()) : ('Open ended' | translate) }}</td>
+                <td>
+                  <span
+                    class="pm-badge"
+                    [class.current]="r.status === 'CURRENT'"
+                    [class.upcoming]="r.status === 'UPCOMING'"
+                    [class.expired]="r.status === 'EXPIRED'"
+                  >
+                    {{ statusLabelKey(r.status) | translate }}
+                  </span>
+                </td>
+                <td class="right">{{ r.dependencies.employeeCount }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button type="button" class="pm-row-btn" (click)="openDetails(r)">{{ 'Details' | translate }}</button>
+                    <button type="button" class="pm-row-btn" (click)="openHistory(r.levelCode, r.cellNo)">{{ 'History' | translate }}</button>
+                    @if (permissions.canRevise) {
+                      <button
+                        type="button"
+                        class="pm-row-btn revise"
+                        (click)="openRevise(r)"
+                        [disabled]="!r.allowedActions.revise.allowed"
+                        [attr.title]="r.allowedActions.revise.allowed ? null : (r.allowedActions.revise.reasons[0] | translate)"
+                      >
+                        {{ 'Revise' | translate }}
+                      </button>
+                    }
+                    @if (permissions.canCorrect && caps.correction) {
+                      <button
+                        type="button"
+                        class="pm-row-btn correct"
+                        (click)="openCorrect(r)"
+                        [disabled]="!r.allowedActions.correct.allowed"
+                      >
+                        {{ 'Correction' | translate }}
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (loading() && items().length === 0) {
+        <div class="state"><span class="pm-spinner"></span> {{ 'Loading...' | translate }}</div>
+      } @else if (!loading() && items().length === 0 && !loadErrorKey()) {
+        <div class="state">
+          <span>{{ (hasFilters() ? 'No records match the filters.' : 'No pay matrix records yet.') | translate }}</span>
+          @if (hasFilters()) {
+            <button type="button" class="pc-secondary" (click)="clearFilters()">{{ 'Clear Filters' | translate }}</button>
+          }
+        </div>
+      }
+
+      <footer class="pager">
+        <div class="pm-hint">{{ firstShown() }}-{{ lastShown() }} {{ 'of' | translate }} {{ totalCount() }}</div>
+        <div class="pager-controls">
+          <label class="pm-hint" for="pm-size">{{ 'Rows per page' | translate }}</label>
+          <select id="pm-size" class="pm-filter-select size" [value]="pageSize()" (change)="onPageSize($event)">
+            @for (n of pageSizes; track n) {
+              <option [value]="n" [selected]="n === pageSize()">{{ n }}</option>
+            }
+          </select>
+          <button type="button" class="pm-row-btn" (click)="goToPage(pageNumber() - 1)" [disabled]="pageNumber() <= 1 || loading()">
+            <i class="bi bi-chevron-left"></i> {{ 'Previous' | translate }}
+          </button>
+          <span class="pm-hint">{{ 'Page' | translate }} {{ pageNumber() }} / {{ totalPages() }}</span>
+          <button type="button" class="pm-row-btn" (click)="goToPage(pageNumber() + 1)" [disabled]="pageNumber() >= totalPages() || loading()">
+            {{ 'Next' | translate }} <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Dialogs -->
+    @switch (dialog().kind) {
+      @case ('create') {
+        <app-pay-matrix-form (saved)="onCreated($event)" (closed)="closeDialog()" />
+      }
+      @case ('revise') {
+        @if (reviseRecord(); as rec) {
+          <app-pay-matrix-revision [record]="rec" (saved)="onRevised($event)" (closed)="closeDialog()" />
+        }
+      }
+      @case ('correct') {
+        @if (correctRecord(); as rec) {
+          <app-pay-matrix-correction [record]="rec" (saved)="onCorrected($event)" (closed)="closeDialog()" />
+        }
+      }
+      @case ('details') {
+        @if (detailsRecord(); as rec) {
+          <app-pay-matrix-details [record]="rec" (closed)="closeDialog()" (historyRequested)="showHistoryFromDetails($event)" />
+        }
+      }
+      @case ('history') {
+        @if (historyTarget(); as h) {
+          <app-pay-matrix-history [levelCode]="h.levelCode" [cellNo]="h.cellNo" (closed)="closeDialog()" />
+        }
+      }
+      @case ('bulk') {
+        <app-pay-matrix-bulk-revision [records]="selectedList()" (saved)="onBulkRevised($event)" (closed)="closeDialog()" />
+      }
+    }
+  }
+</main>

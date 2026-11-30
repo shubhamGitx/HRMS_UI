@@ -1,0 +1,145 @@
+/* Styles shared by the Pay Matrix page and its dialogs (imported through styleUrls). */
+:host { font-family: inherit; color: #123743; }
+.pm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #c9dfd9;
+  background: linear-gradient(145deg, #fff, #f2faf7);
+  color: #245760;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.pm-btn:hover:not(:disabled) { background: #e8f6f2; border-color: #9ec8be; }
+.pm-btn:disabled { opacity: .5; cursor: not-allowed; }
+.pm-btn.primary {
+  background: linear-gradient(120deg, #075968, #0b8586);
+  border-color: #087c83;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(5, 90, 99, .18);
+}
+.pm-btn.primary:hover:not(:disabled) {
+  background: linear-gradient(120deg, #064653, #08736f);
+}
+.pm-btn.danger { background: #c53b31; border-color: #c53b31; color: #fff; }
+.pm-btn.small { padding: 5px 10px; font-size: 12.5px; }
+
+.pm-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.pm-field label { font-size: 12.5px; font-weight: 700; color: #405d68; }
+.pm-field .req { color: #c53b31; }
+.pm-input {
+  border: 1px solid #cfe0dc;
+  border-radius: 9px;
+  padding: 9px 11px;
+  font-size: 13.5px;
+  background: #fff;
+  color: #1f3c44;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+.pm-input:focus {
+  outline: 0;
+  border-color: #54a79d;
+  box-shadow: 0 0 0 3px rgba(39, 142, 132, .14);
+}
+.pm-input.invalid { border-color: #c53b31; }
+.pm-input:disabled { background: #f2f7f6; color: #6c8188; }
+textarea.pm-input { resize: vertical; min-height: 68px; }
+.pm-error { color: #b4362c; font-size: 12px; font-weight: 600; }
+.pm-hint { color: #6c8188; font-size: 12.5px; }
+
+.pm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pm-grid .full { grid-column: 1 / -1; }
+
+.pm-alert { border-radius: 10px; padding: 10px 13px; font-size: 13px; border: 1px solid; }
+.pm-alert.error { background: #fff3f0; border-color: #f3c7bf; color: #a84536; }
+.pm-alert.warn { background: #fff9eb; border-color: #f2d99d; color: #966412; }
+.pm-alert.info { background: #eef9f6; border-color: #bfe4dc; color: #0c5d63; }
+.pm-alert.ok { background: #e9f8ef; border-color: #b7e5cc; color: #16724f; }
+.pm-alert ul { margin: 6px 0 0; padding-left: 18px; }
+
+.pm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.pm-badge.current { background: #e0f5ed; color: #178268; }
+.pm-badge.upcoming { background: #e3f3f6; color: #0a6b7a; }
+.pm-badge.expired { background: #eef3f2; color: #61777b; }
+
+.pm-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pm-table th {
+  text-align: left;
+  background: #eff6f4;
+  color: #6b8286;
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  padding: 10px 12px;
+  border-bottom: 1px solid #dde8e5;
+  white-space: nowrap;
+}
+.pm-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #edf2f1;
+  color: #325058;
+  vertical-align: top;
+}
+.pm-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.pm-scroll { overflow-x: auto; }
+
+.pm-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pm-compare .box {
+  border: 1px solid #dce8e5;
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #f6fbfa;
+}
+.pm-compare .box.new {
+  background: #ebf8f4;
+  border-color: #a9dbd0;
+}
+.pm-compare h4 {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: #5b757b;
+}
+.pm-compare dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
+.pm-compare dt { color: #6c8188; }
+.pm-compare dd { margin: 0; font-weight: 700; color: #123743; }
+
+.pm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid #e6efed;
+}
+.pm-stack { display: flex; flex-direction: column; gap: 14px; }
+.pm-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #cbe2dd;
+  border-top-color: #087c83;
+  border-radius: 50%;
+  display: inline-block;
+  animation: pm-spin .7s linear infinite;
+}
+@keyframes pm-spin { to { transform: rotate(360deg); } }
+@media (max-width: 640px) { .pm-grid, .pm-compare { grid-template-columns: 1fr; } }

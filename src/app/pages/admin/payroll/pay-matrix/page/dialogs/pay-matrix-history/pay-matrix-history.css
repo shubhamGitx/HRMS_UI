@@ -1,0 +1,9 @@
+section h3 { margin: 0 0 8px; font-size: 13.5px; color: #123743; font-weight: 700; }
+tr.now td { background: #edf9f4; }
+.now-tag { margin-left: 6px; font-size: 11.5px; color: #178268; font-weight: 700; }
+.expand td { background: #f6fbfa; }
+.detail { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #325058; }
+.counts { display: flex; gap: 18px; flex-wrap: wrap; }
+.change { font-size: 13px; }
+.change .lbl { color: #6c8188; }
+.change .old { text-decoration: line-through; color: #8fa3a7; }

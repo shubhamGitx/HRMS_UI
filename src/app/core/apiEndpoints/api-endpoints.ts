@@ -66,6 +66,8 @@ export const API_ENDPOINT = {
     EMPLOYEE_STATS: '/dashboard/employee-stats',
   },
   PAYROLL: {
+    PAY_MATRIX: '/pay-matrix',
+    PAY_MATRIX_LEVELS: '/pay-matrix/GetLevelCode_paymatrix',
     PAY_COMPONENTS: '/PayComponents',
     PAY_COMPONENT_LOOKUPS: '/PayComponents/masterdropdown',
     PAY_COMPONENT_SUMMARY: '/PayComponents/summary',

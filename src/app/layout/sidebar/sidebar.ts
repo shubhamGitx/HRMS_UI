@@ -361,6 +361,8 @@ export class SidebarComponent implements OnInit, OnChanges {
       'Salary Header': '/dashboard/payroll/salary-configuration',
       'Salary Configuration': '/dashboard/payroll/salary-configuration',
       'Pay Components': '/dashboard/payroll/pay-components',
+      'Pay Matrix': '/dashboard/payroll/pay-matrix',
+      'वेतन मैट्रिक्स': '/dashboard/payroll/pay-matrix',
       'Payslip': '/dashboard/payroll/payslips',
       'Payslips': '/dashboard/payroll/payslips',
       'वेतन पर्ची': '/dashboard/payroll/payslips',

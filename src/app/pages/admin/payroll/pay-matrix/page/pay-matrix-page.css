@@ -1,0 +1,538 @@
+/* Pay Matrix Master — shares the light mint glass payroll dashboard theme with Pay Components & Salary Configuration */
+.pay-matrix-page {
+  --navy: #123743;
+  --blue: #087c8b;
+  --muted: #6c8188;
+  --line: #e1e9e8;
+  color: #213b42;
+  padding-bottom: 24px;
+}
+.pay-matrix-page * { box-sizing: border-box; }
+
+/* Breadcrumb */
+.pay-matrix-page .pc-crumb {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: .82rem;
+  color: #7d9094;
+  margin-bottom: 14px;
+}
+.pay-matrix-page .pc-crumb a {
+  color: #087c8b;
+  text-decoration: none;
+  cursor: pointer;
+}
+.pay-matrix-page .pc-crumb a:hover { text-decoration: underline; }
+.pay-matrix-page .pc-crumb i { font-size: .65rem; color: #9aa8b5; }
+
+/* Hero Heading */
+.pay-matrix-page .pc-heading {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  min-height: 150px;
+  margin-bottom: 20px;
+  padding: 26px 30px;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 88% 18%, rgba(114, 218, 203, .42), transparent 32%),
+    linear-gradient(118deg, #073c4d 0%, #087986 54%, #34a19b 100%);
+  box-shadow: 0 14px 32px rgba(5, 73, 82, .19);
+}
+.pay-matrix-page .pc-heading::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 250px;
+  height: 250px;
+  right: 11%;
+  top: -175px;
+  border: 1px solid rgba(220, 255, 247, .17);
+  border-radius: 50%;
+  box-shadow: 0 0 0 25px rgba(220, 255, 247, .045), 0 0 0 52px rgba(220, 255, 247, .035);
+}
+.pay-matrix-page .pc-heading > div:first-child { max-width: 680px; }
+.pay-matrix-page .pc-kicker {
+  display: inline-block;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  color: #b4e6df;
+}
+.pay-matrix-page .pc-heading h1 {
+  margin: 7px 0;
+  color: #fff;
+  font-size: 1.75rem;
+  letter-spacing: -.035em;
+}
+.pay-matrix-page .pc-heading p {
+  margin: 0;
+  color: rgba(238, 252, 250, .78);
+  font-size: .85rem;
+  line-height: 1.5;
+}
+
+.pay-matrix-page .pm-hero-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pay-matrix-page .pm-hero-ghost,
+.pay-matrix-page .pm-hero-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+.pay-matrix-page .pm-hero-ghost {
+  border: 1px solid rgba(255, 255, 255, .36);
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+  backdrop-filter: blur(8px);
+}
+.pay-matrix-page .pm-hero-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, .24);
+  transform: translateY(-1px);
+}
+.pay-matrix-page .pm-hero-primary {
+  border: 1px solid rgba(255, 255, 255, .68);
+  background: #f7fffd;
+  color: #075964;
+  box-shadow: 0 5px 16px rgba(0, 38, 47, .15);
+}
+.pay-matrix-page .pm-hero-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 22px rgba(0, 38, 47, .23);
+}
+.pay-matrix-page .pm-hero-ghost:disabled,
+.pay-matrix-page .pm-hero-primary:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+/* Alerts & Toast */
+.pay-matrix-page .toast {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+}
+.pay-matrix-page .toast-x {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+}
+.pay-matrix-page .selection {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  border-radius: 12px;
+}
+.pay-matrix-page .pm-alert.error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+}
+
+/* Stat Cards */
+.pay-matrix-page .pc-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.pay-matrix-page .pc-stats:has(> article:nth-child(6)) {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.pay-matrix-page .pc-stats article {
+  position: relative;
+  overflow: hidden;
+  min-height: 108px;
+  padding: 18px 20px;
+  border: 1px solid rgba(255, 255, 255, .92);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, .99), rgba(233, 248, 243, .94));
+  box-shadow: 0 8px 22px rgba(34, 94, 82, .08), inset 0 1px 0 rgba(255, 255, 255, .98);
+  backdrop-filter: blur(12px);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.pay-matrix-page .pc-stats article:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px rgba(34, 94, 82, .11), inset 0 1px 0 rgba(255, 255, 255, .98);
+}
+.pay-matrix-page .pc-stats article::after {
+  content: "";
+  position: absolute;
+  width: 115px;
+  height: 115px;
+  right: -50px;
+  top: -68px;
+  border-radius: 50%;
+  background: rgba(72, 174, 145, .09);
+}
+.pay-matrix-page .pc-stats article span,
+.pay-matrix-page .pc-stats article small {
+  display: block;
+  color: var(--muted);
+  font-size: .75rem;
+}
+.pay-matrix-page .pc-stats article span { letter-spacing: .015em; }
+.pay-matrix-page .pc-stats article strong {
+  display: block;
+  margin: 4px 0 3px;
+  color: var(--navy);
+  font-size: 1.8rem;
+  letter-spacing: -.04em;
+}
+
+/* Main Glass Table Card */
+.pay-matrix-page .pc-card {
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .9);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, .99), rgba(239, 249, 246, .94));
+  box-shadow: 0 9px 26px rgba(34, 94, 82, .08), inset 0 1px 0 rgba(255, 255, 255, .98);
+  backdrop-filter: blur(12px);
+  margin-bottom: 16px;
+}
+.pay-matrix-page .pc-card.dim { opacity: .72; }
+
+/* Filters Bar */
+.pay-matrix-page .pc-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) minmax(130px, .8fr) minmax(160px, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+  padding: 18px 20px;
+  background: linear-gradient(180deg, #fff, #f7fbf9);
+  border-bottom: 1px solid #e8efee;
+}
+.pay-matrix-page .pm-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.pay-matrix-page .pm-filter-field label {
+  font-size: .73rem;
+  font-weight: 700;
+  color: #51687e;
+  letter-spacing: .01em;
+}
+.pay-matrix-page .pc-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  border: 1px solid #dce7e5;
+  border-radius: 11px;
+  padding: 0 12px;
+  background: #fff;
+  color: #75899b;
+}
+.pay-matrix-page .pc-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent;
+  color: #29464c;
+  font: inherit;
+  font-size: .82rem;
+  padding: 8px 0;
+}
+.pay-matrix-page .pc-search input::placeholder { color: #85979b; }
+.pay-matrix-page .pm-filter-input,
+.pay-matrix-page .pm-filter-select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #dce7e5;
+  border-radius: 11px;
+  background-color: #fff;
+  color: #36545a;
+  font: inherit;
+  font-size: .82rem;
+}
+.pay-matrix-page .pm-filter-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.35rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%236c8586' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .8rem center;
+  background-size: 15px 15px;
+  cursor: pointer;
+}
+.pay-matrix-page .pc-search:focus-within,
+.pay-matrix-page .pm-filter-input:focus,
+.pay-matrix-page .pm-filter-select:focus {
+  outline: 0;
+  border-color: #57aaa3;
+  box-shadow: 0 0 0 3px rgba(37, 144, 137, .12);
+}
+.pay-matrix-page .pm-filter-action {
+  display: flex;
+  align-items: flex-end;
+}
+.pay-matrix-page .pc-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid #c9dfd9;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #fff, #f0f9f5);
+  color: #245760;
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pay-matrix-page .pc-secondary:hover:not(:disabled) {
+  border-color: #9ec8be;
+  background: #effaf7;
+}
+.pay-matrix-page .pc-secondary:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
+/* Section Title inside Card */
+.pay-matrix-page .pc-section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 22px 14px;
+}
+.pay-matrix-page .pc-section-title h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  letter-spacing: -.02em;
+  color: #173d45;
+}
+.pay-matrix-page .pc-section-title p {
+  margin: 4px 0 0;
+  font-size: .77rem;
+  color: #829499;
+}
+
+/* Table */
+.pay-matrix-page .pc-table-wrap { overflow: auto; }
+.pay-matrix-page .pc-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 820px;
+}
+.pay-matrix-page .pc-table-wrap th {
+  padding: 12px 14px;
+  background: #eff6f4;
+  color: #71878a;
+  text-transform: uppercase;
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .075em;
+  text-align: left;
+  white-space: nowrap;
+}
+.pay-matrix-page .pc-table-wrap th.right,
+.pay-matrix-page .pc-table-wrap td.right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pay-matrix-page .pc-table-wrap td {
+  padding: 14px;
+  border-top: 1px solid #edf2f1;
+  color: #456168;
+  font-size: .79rem;
+  vertical-align: middle;
+}
+.pay-matrix-page .pc-table-wrap tbody tr { transition: background-color .16s ease; }
+.pay-matrix-page .pc-table-wrap tbody tr:hover { background: #f2faf8; }
+.pay-matrix-page .pc-table-wrap tbody tr.picked td { background: #e6f6f2; }
+.pay-matrix-page .pc-table-wrap td strong { color: #1b3e45; font-size: .82rem; }
+.pay-matrix-page .pm-amount { font-weight: 700; color: #123743; }
+.pay-matrix-page .pm-cell-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #edf5f3;
+  color: #214e55;
+  font-weight: 700;
+  font-size: .74rem;
+}
+.pay-matrix-page .chk { width: 40px; text-align: center; }
+.pay-matrix-page .chk input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: #087c83;
+  cursor: pointer;
+}
+
+/* Row Action Buttons */
+.pay-matrix-page .row-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pay-matrix-page .pm-row-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 1px solid #cfe2dd;
+  border-radius: 8px;
+  background: #fff;
+  color: #245760;
+  font: inherit;
+  font-size: .72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.pay-matrix-page .pm-row-btn:hover:not(:disabled) {
+  background: #f0f9f6;
+  border-color: #93c7bd;
+  color: #075964;
+}
+.pay-matrix-page .pm-row-btn.revise {
+  border-color: #9fd3ca;
+  background: #effaf7;
+  color: #086e6a;
+}
+.pay-matrix-page .pm-row-btn.revise:hover:not(:disabled) {
+  background: #dff5ee;
+  border-color: #6bbbae;
+}
+.pay-matrix-page .pm-row-btn.correct {
+  border-color: #e6cfa3;
+  background: #fffaf0;
+  color: #966412;
+}
+.pay-matrix-page .pm-row-btn.correct:hover:not(:disabled) {
+  background: #fef1d6;
+  border-color: #d6b26f;
+}
+.pay-matrix-page .pm-row-btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* Empty & Loading States */
+.pay-matrix-page .state {
+  padding: 34px 20px;
+  text-align: center;
+  color: var(--muted);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  font-size: .84rem;
+}
+
+/* Integrated Card Footer Pager */
+.pay-matrix-page .pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  border-top: 1px solid #e8efee;
+  background: #f8fcfa;
+}
+.pay-matrix-page .pager-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pay-matrix-page .pm-filter-select.size {
+  width: 78px;
+  min-height: 34px;
+  padding: 5px 28px 5px 10px;
+  border-radius: 8px;
+  font-size: .76rem;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1120px) {
+  .pay-matrix-page .pc-stats:has(> article:nth-child(6)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .pay-matrix-page .pc-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pay-matrix-page .pc-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pay-matrix-page .pm-filter-field:first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 560px) {
+  .pay-matrix-page .pc-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 22px;
+    border-radius: 16px;
+  }
+  .pay-matrix-page .pc-heading h1 { font-size: 1.45rem; }
+  .pay-matrix-page .pc-stats,
+  .pay-matrix-page .pc-stats:has(> article:nth-child(6)) {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+  .pay-matrix-page .pc-stats article { min-height: 94px; }
+  .pay-matrix-page .pc-filters {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+  .pay-matrix-page .pm-filter-field:first-child { grid-column: auto; }
+  .pay-matrix-page .pc-section-title { padding: 16px 16px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pay-matrix-page .pc-stats article,
+  .pay-matrix-page .pm-hero-ghost,
+  .pay-matrix-page .pm-hero-primary,
+  .pay-matrix-page .pc-table-wrap tbody tr {
+    transition: none;
+  }
+}

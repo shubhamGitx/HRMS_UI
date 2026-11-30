@@ -1,0 +1,121 @@
+<app-pay-matrix-dialog [title]="'Correct Pay Matrix Record' | translate" [wide]="true" [busy]="saving()" (closed)="closed.emit()">
+  <div class="pm-stack">
+
+    <div class="pm-alert info">
+      {{ 'Use Correction only to fix a data-entry mistake. For an official rate change use Revise. Every correction is audited.' | translate }}
+    </div>
+
+    @if (!canCorrect()) {
+      <div class="pm-alert warn">
+        <ul>
+          @for (reason of record().allowedActions.correct.reasons; track reason) {
+            <li>{{ reason | translate }}</li>
+          }
+        </ul>
+      </div>
+    } @else if (datesLocked()) {
+      <div class="pm-alert warn">
+        <ul>
+          @for (reason of record().allowedActions.correctDates.reasons; track reason) {
+            <li>{{ reason | translate }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (record().dependencies.employeeCount > 0 || record().dependencies.payrollReferenceCount > 0) {
+      <div class="pm-alert warn">
+        {{ 'Payroll that is already generated or approved is not changed by a correction, and employee salary configurations are not updated automatically.' | translate }}
+      </div>
+    }
+
+    @if (errorKey()) {
+      <div class="pm-alert error">{{ errorKey() | translate }}</div>
+    }
+
+    @if (step() === 'form') {
+      <form class="pm-stack" [formGroup]="form" (ngSubmit)="review()" novalidate>
+        <div class="pm-grid">
+          <div class="pm-field">
+            <label>{{ 'Level / Cell' | translate }}</label>
+            <input class="pm-input" type="text" [value]="record().levelCode + ' / ' + record().cellNo" disabled />
+            <span class="pm-hint">{{ 'Level and Cell cannot be corrected. Create a new record instead.' | translate }}</span>
+          </div>
+          <div class="pm-field">
+            <label for="co-amount">{{ 'Sanctioned Amount (₹)' | translate }} <span class="req">*</span></label>
+            <input id="co-amount" class="pm-input" type="number" min="0" step="0.01" formControlName="correctedAmount"
+                   [class.invalid]="fieldError('correctedAmount')" (input)="clearServerError('correctedAmount')" />
+            <span class="pm-hint">{{ 'Original' | translate }}: {{ record().sanctionedAmount | pmMoney: language.langCode() }}</span>
+            @if (fieldError('correctedAmount'); as msg) { <span class="pm-error">{{ msg | translate }}</span> }
+          </div>
+          <div class="pm-field">
+            <label for="co-from">{{ 'Effective From' | translate }}</label>
+            <input id="co-from" class="pm-input" type="date" formControlName="correctedEffectiveFrom"
+                   [class.invalid]="fieldError('correctedEffectiveFrom')" (input)="clearServerError('correctedEffectiveFrom')" />
+            <span class="pm-hint">{{ 'Original' | translate }}: {{ record().effectiveFrom | pmDate: language.langCode() }}</span>
+            @if (fieldError('correctedEffectiveFrom'); as msg) { <span class="pm-error">{{ msg | translate }}</span> }
+          </div>
+          <div class="pm-field">
+            <label for="co-to">{{ 'Effective To (optional)' | translate }}</label>
+            <input id="co-to" class="pm-input" type="date" formControlName="correctedEffectiveTo"
+                   [class.invalid]="fieldError('correctedEffectiveTo')" (input)="clearServerError('correctedEffectiveTo')" />
+            <span class="pm-hint">{{ 'Original' | translate }}:
+              {{ record().effectiveTo ? (record().effectiveTo | pmDate: language.langCode()) : ('Open ended' | translate) }}</span>
+            @if (fieldError('correctedEffectiveTo'); as msg) { <span class="pm-error">{{ msg | translate }}</span> }
+          </div>
+          <div class="pm-field full">
+            <label for="co-order">{{ 'Government Order Reference' | translate }}</label>
+            <input id="co-order" class="pm-input" type="text" formControlName="orderReference" maxlength="100" />
+          </div>
+          <div class="pm-field full">
+            <label for="co-reason">{{ 'Reason for correction' | translate }} <span class="req">*</span></label>
+            <textarea id="co-reason" class="pm-input" formControlName="reason"
+                      [class.invalid]="fieldError('reason')" (input)="clearServerError('reason')"></textarea>
+            @if (fieldError('reason'); as msg) { <span class="pm-error">{{ msg | translate }}</span> }
+          </div>
+        </div>
+        <div class="pm-actions">
+          <button type="button" class="pm-btn" (click)="closed.emit()">{{ 'Cancel' | translate }}</button>
+          <button type="submit" class="pm-btn primary" [disabled]="!canCorrect()">{{ 'Review Correction' | translate }}</button>
+        </div>
+      </form>
+    } @else {
+      <div class="pm-scroll">
+        <table class="pm-table">
+          <thead>
+            <tr><th>{{ 'Field' | translate }}</th><th>{{ 'Old value' | translate }}</th><th>{{ 'New value' | translate }}</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{{ 'Sanctioned Amount (₹)' | translate }}</td>
+              <td>{{ record().sanctionedAmount | pmMoney: language.langCode() }}</td>
+              <td [class.changed]="amountChanged()">{{ proposed().amount | pmMoney: language.langCode() }}</td>
+            </tr>
+            <tr>
+              <td>{{ 'Effective From' | translate }}</td>
+              <td>{{ record().effectiveFrom | pmDate: language.langCode() }}</td>
+              <td [class.changed]="fromChanged()">{{ proposed().from | pmDate: language.langCode() }}</td>
+            </tr>
+            <tr>
+              <td>{{ 'Effective To' | translate }}</td>
+              <td>{{ record().effectiveTo ? (record().effectiveTo | pmDate: language.langCode()) : ('Open ended' | translate) }}</td>
+              <td [class.changed]="toChanged()">{{ proposed().to ? (proposed().to | pmDate: language.langCode()) : ('Open ended' | translate) }}</td>
+            </tr>
+            <tr>
+              <td>{{ 'Reason for correction' | translate }}</td>
+              <td colspan="2">{{ form.controls.reason.value }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pm-alert info">{{ 'Please confirm. The correction is applied immediately and recorded in the audit history.' | translate }}</div>
+      <div class="pm-actions">
+        <button type="button" class="pm-btn" (click)="back()" [disabled]="saving()">{{ 'Back' | translate }}</button>
+        <button type="button" class="pm-btn primary" (click)="confirm()" [disabled]="saving()">
+          @if (saving()) { <span class="pm-spinner"></span> }
+          {{ 'Confirm Correction' | translate }}
+        </button>
+      </div>
+    }
+  </div>
+</app-pay-matrix-dialog>

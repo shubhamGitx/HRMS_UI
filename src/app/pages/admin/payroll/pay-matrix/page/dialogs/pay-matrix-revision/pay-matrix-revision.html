@@ -1,0 +1,92 @@
+<app-pay-matrix-dialog [title]="'Revise Pay Matrix (new version)' | translate" [busy]="saving()" (closed)="closed.emit()">
+  <div class="pm-stack">
+
+    <div class="pm-compare">
+      <div class="box">
+        <h4>{{ 'Current version' | translate }}</h4>
+        <dl>
+          <dt>{{ 'Level' | translate }}</dt><dd>{{ record().levelCode }}</dd>
+          <dt>{{ 'Cell' | translate }}</dt><dd>{{ record().cellNo }}</dd>
+          <dt>{{ 'Amount' | translate }}</dt><dd>{{ record().sanctionedAmount | pmMoney: language.langCode() }}</dd>
+          <dt>{{ 'Effective From' | translate }}</dt><dd>{{ record().effectiveFrom | pmDate: language.langCode() }}</dd>
+          <dt>{{ 'Effective To' | translate }}</dt>
+          <dd>{{ record().effectiveTo ? (record().effectiveTo | pmDate: language.langCode()) : ('Open ended' | translate) }}</dd>
+        </dl>
+      </div>
+      @if (step() === 'review') {
+        <div class="box new">
+          <h4>{{ 'After revision' | translate }}</h4>
+          <dl>
+            <dt>{{ 'Old version ends' | translate }}</dt><dd>{{ closingDate() | pmDate: language.langCode() }}</dd>
+            <dt>{{ 'New amount' | translate }}</dt><dd>{{ form.controls.revisedAmount.value | pmMoney: language.langCode() }}</dd>
+            <dt>{{ 'New version starts' | translate }}</dt><dd>{{ form.controls.newEffectiveFrom.value | pmDate: language.langCode() }}</dd>
+            <dt>{{ 'New version ends' | translate }}</dt><dd>{{ 'Open ended' | translate }}</dd>
+          </dl>
+        </div>
+      }
+    </div>
+
+    @if (blocked()) {
+      <div class="pm-alert warn">
+        <ul>
+          @for (reason of record().allowedActions.revise.reasons; track reason) {
+            <li>{{ reason | translate }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (errorKey()) {
+      <div class="pm-alert error">{{ errorKey() | translate }}</div>
+    }
+
+    @if (step() === 'form') {
+      <form class="pm-stack" [formGroup]="form" (ngSubmit)="review()" novalidate>
+        <div class="pm-grid">
+          <div class="pm-field">
+            <label for="rv-amount">{{ 'New Sanctioned Amount (₹)' | translate }} <span class="req">*</span></label>
+            <input id="rv-amount" class="pm-input" type="number" min="0" step="0.01" formControlName="revisedAmount"
+                   [class.invalid]="fieldError('revisedAmount')" (input)="clearServerError('revisedAmount')" />
+            @if (fieldError('revisedAmount'); as msg) { <span class="pm-error">{{ msg | translate }}</span> }
+          </div>
+          <div class="pm-field">
+            <label for="rv-from">{{ 'New Effective From' | translate }} <span class="req">*</span></label>
+            <input id="rv-from" class="pm-input" type="date" formControlName="newEffectiveFrom"
+                   [class.invalid]="fieldError('newEffectiveFrom')" (input)="clearServerError('newEffectiveFrom')" />
+            @if (fieldError('newEffectiveFrom'); as msg) { <span class="pm-error">{{ msg | translate }}</span> }
+          </div>
+          <div class="pm-field full">
+            <label for="rv-order">{{ 'Government Order Reference' | translate }}</label>
+            <input id="rv-order" class="pm-input" type="text" formControlName="orderReference" maxlength="100" />
+          </div>
+          <div class="pm-field full">
+            <label for="rv-remarks">{{ 'Remarks' | translate }}</label>
+            <textarea id="rv-remarks" class="pm-input" formControlName="remarks" maxlength="500"></textarea>
+          </div>
+        </div>
+        <div class="pm-alert info">
+          {{ 'The current version is kept in history. It will be closed on the day before the new effective date.' | translate }}
+        </div>
+        <div class="pm-actions">
+          <button type="button" class="pm-btn" (click)="closed.emit()">{{ 'Cancel' | translate }}</button>
+          <button type="submit" class="pm-btn primary" [disabled]="blocked()">{{ 'Review Revision' | translate }}</button>
+        </div>
+      </form>
+    } @else {
+      @if (record().dependencies.employeeCount > 0) {
+        <div class="pm-alert warn">
+          {{ record().dependencies.employeeCount }}
+          {{ 'employee(s) are mapped to this record. Their salary configuration was not changed automatically. Update it through the approved salary revision process.' | translate }}
+        </div>
+      }
+      <div class="pm-alert info">{{ 'Please confirm. This creates a new version and closes the current one. It cannot be undone from this screen.' | translate }}</div>
+      <div class="pm-actions">
+        <button type="button" class="pm-btn" (click)="back()" [disabled]="saving()">{{ 'Back' | translate }}</button>
+        <button type="button" class="pm-btn primary" (click)="confirm()" [disabled]="saving()">
+          @if (saving()) { <span class="pm-spinner"></span> }
+          {{ 'Confirm Revision' | translate }}
+        </button>
+      </div>
+    }
+  </div>
+</app-pay-matrix-dialog>

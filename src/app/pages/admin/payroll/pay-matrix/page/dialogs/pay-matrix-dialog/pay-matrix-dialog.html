@@ -1,0 +1,10 @@
+<div class="backdrop" (click)="requestClose()"></div>
+<section class="dialog" [class.wide]="wide()" role="dialog" aria-modal="true" [attr.aria-label]="title()">
+  <header class="head">
+    <h2>{{ title() }}</h2>
+    <button type="button" class="x" (click)="requestClose()" [disabled]="busy()" [attr.aria-label]="'Close' | translate">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </header>
+  <div class="body"><ng-content></ng-content></div>
+</section>

@@ -1,0 +1,82 @@
+<app-pay-matrix-dialog [title]="'Add Pay Matrix' | translate" [busy]="saving()" (closed)="closed.emit()">
+  <form class="pm-stack" [formGroup]="form" (ngSubmit)="save()" novalidate>
+
+    @if (errorKey()) {
+      <div class="pm-alert error">
+        {{ errorKey() | translate }}
+        @if (blockedReasons().length > 0) {
+          <ul>
+            @for (reason of blockedReasons(); track reason) {
+              <li>{{ reason | translate }}</li>
+            }
+          </ul>
+        }
+      </div>
+    }
+
+    <div class="pm-grid">
+      <div class="pm-field">
+        <label for="pm-level">{{ 'Level Code' | translate }} <span class="req">*</span></label>
+          <select id="pm-level" class="pm-input" formControlName="levelCode" (change)="selectLevel()" [class.invalid]="fieldError('levelCode')">
+            <option value="">{{ 'Select level' | translate }}</option>
+            @for (level of levels(); track level.levelCode) {
+              <option [value]="level.levelCode">{{ level.levelCode }}</option>
+            }
+          </select>
+          @if (levelsLoading()) { <span class="pm-hint">Loading levels…</span> }
+          @if (levelsError()) { <span class="pm-error">{{ levelsError() }} <button type="button" (click)="loadLevels()">Retry</button></span> }
+          @if (!levelsLoading() && !levelsError() && levels().length === 0) { <span class="pm-hint">No levels are configured.</span> }
+        @if (fieldError('levelCode'); as msg) { <span class="pm-error">{{ msg | translate }}</span> }
+      </div>
+
+      <div class="pm-field">
+        <label for="pm-cell">{{ 'Cell Number' | translate }} <span class="req">*</span></label>
+        <input id="pm-cell" class="pm-input" type="number" formControlName="cellNo" readonly
+               [class.invalid]="fieldError('cellNo')" />
+        @if (fieldError('cellNo'); as msg) { <span class="pm-error">{{ msg | translate }}</span> }
+      </div>
+
+      <div class="pm-field">
+        <label for="pm-amount">{{ 'Sanctioned Amount (₹)' | translate }} <span class="req">*</span></label>
+        <input id="pm-amount" class="pm-input" type="number" min="0" step="0.01" formControlName="sanctionedAmount"
+               [class.invalid]="fieldError('sanctionedAmount')" (input)="clearServerError('sanctionedAmount')" />
+        @if (fieldError('sanctionedAmount'); as msg) { <span class="pm-error">{{ msg | translate }}</span> }
+      </div>
+
+      <div class="pm-field">
+        <label for="pm-order">{{ 'Government Order Reference' | translate }}</label>
+        <input id="pm-order" class="pm-input" type="text" formControlName="orderReference" maxlength="100" />
+        @if (fieldError('orderReference'); as msg) { <span class="pm-error">{{ msg | translate }}</span> }
+      </div>
+
+      <div class="pm-field">
+        <label for="pm-from">{{ 'Effective From' | translate }} <span class="req">*</span></label>
+        <input id="pm-from" class="pm-input" type="date" formControlName="effectiveFrom"
+               [class.invalid]="fieldError('effectiveFrom')" (input)="clearServerError('effectiveFrom')" />
+        @if (fieldError('effectiveFrom'); as msg) { <span class="pm-error">{{ msg | translate }}</span> }
+      </div>
+
+      <div class="pm-field">
+        <label for="pm-to">{{ 'Effective To (optional)' | translate }}</label>
+        <input id="pm-to" class="pm-input" type="date" formControlName="effectiveTo"
+               [class.invalid]="rangeError()" (input)="clearServerError('effectiveTo')" />
+        @if (rangeError(); as msg) { <span class="pm-error">{{ msg | translate }}</span> }
+        <span class="pm-hint">{{ 'Leave blank for an open-ended (currently active) rate.' | translate }}</span>
+      </div>
+
+      <div class="pm-field full">
+        <label for="pm-remarks">{{ 'Remarks' | translate }}</label>
+        <textarea id="pm-remarks" class="pm-input" formControlName="remarks" maxlength="500"></textarea>
+        @if (fieldError('remarks'); as msg) { <span class="pm-error">{{ msg | translate }}</span> }
+      </div>
+    </div>
+
+    <div class="pm-actions">
+      <button type="button" class="pm-btn" (click)="closed.emit()" [disabled]="saving()">{{ 'Cancel' | translate }}</button>
+      <button type="submit" class="pm-btn primary" [disabled]="saving() || form.disabled">
+        @if (saving()) { <span class="pm-spinner"></span> }
+        {{ 'Create Pay Matrix' | translate }}
+      </button>
+    </div>
+  </form>
+</app-pay-matrix-dialog>
