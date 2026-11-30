@@ -1,0 +1,50 @@
+<app-officials-layout [items]="sidebarItems" [activeKey]="activeKey" roleLabel="Drawing and Disbursing Officer (DDO)"
+  workspaceLabel="DDO WORKSPACE" (itemSelected)="selectMenu($event)">
+  <div class="ddo-page">
+    <div class="page-heading"><div><p class="eyebrow">DDO WORKSPACE · PAYROLL ATTENDANCE</p>
+      <h1>{{ activeKey === 'history' ? 'Attendance History' : activeKey === 'dashboard' ? 'DDO Dashboard' : 'Monthly Attendance' }}</h1>
+      <p>Prepare and lock monthly loss-of-pay attendance for payroll.</p></div></div>
+    <div class="notice error" *ngIf="error" role="alert">{{ error }}</div>
+    <div class="notice success" *ngIf="message" role="status">{{ message }}</div>
+    <div class="notice info" *ngIf="loading" role="status">Loading attendance…</div>
+    <ng-container *ngIf="activeKey !== 'history'">
+      <section class="panel period-bar">
+        <div><label for="attendance-month">Payroll month</label><div class="period-input"><input id="attendance-month" type="month" [(ngModel)]="selectedPeriod" [disabled]="loading">
+          <button type="button" class="secondary" (click)="changePeriod()" [disabled]="loading">View month</button></div></div>
+        <div><span class="label">Office</span><strong>{{ sheet?.officeName || ('Office ID: ' + (user?.officeId ?? 'Not assigned')) }}</strong></div>
+        <div><span class="label">Sheet status</span><span class="status" [class.locked]="sheet?.status === 'LOCKED'">{{ loading ? 'Loading' : error ? 'Unavailable' : sheet?.status || 'Not prepared' }}</span></div>
+      </section>
+      <ng-container *ngIf="!loading && (!error || sheet)">
+        <section class="panel empty" *ngIf="!sheet"><i class="bi bi-calendar-plus"></i><h2>No attendance sheet for {{ period }}</h2>
+          <p>Prepare a draft for your office. Employees will start with zero LOP days.</p>
+          <button type="button" class="primary" (click)="prepare()">Prepare attendance sheet</button></section>
+        <ng-container *ngIf="sheet as current">
+          <section class="stats"><div><span>Employees</span><strong>{{ current.employees.length }}</strong></div>
+            <div><span>Calendar days</span><strong>{{ current.totalDays }}</strong></div><div><span>Employees with LOP</span><strong>{{ lopCount }}</strong></div><div><span>Total LOP days</span><strong>{{ totalLop }}</strong></div></section>
+          <section class="panel sheet-panel"><div class="section-heading"><div><h2>Monthly attendance</h2>
+            <p *ngIf="current.status === 'DRAFT'">Enter loss-of-pay days in half-day increments. Paid days update automatically.</p>
+            <p *ngIf="current.status === 'LOCKED'">Locked by {{ current.lockedBy }} on {{ current.lockedAt | date:'medium' }}. This sheet is read-only.</p>
+            </div><input class="search" aria-label="Search employees" placeholder="Search name or ID" [(ngModel)]="search"></div>
+            <div class="notice warning" *ngIf="invalidCount">{{ invalidCount }} employee record(s) have invalid LOP days. Use 0 to {{ current.totalDays }} in half-day increments.</div>
+            <div class="notice warning" *ngIf="dirty">You have unsaved changes. Save the draft before locking.</div>
+            <div class="table-wrap"><table><thead><tr><th>Employee ID</th><th>Employee name</th><th>Calendar days</th><th>LOP days</th><th>Paid days</th></tr></thead>
+              <tbody><tr *ngFor="let employee of filteredEmployees"><td>{{ employee.employeeCode }}</td><td>{{ employee.employeeName }}</td><td>{{ current.totalDays }}</td>
+                <td><input class="lop-input" type="number" min="0" [max]="current.totalDays" step="0.5" [(ngModel)]="employee.lopDays" (ngModelChange)="dirty = true" [readOnly]="current.status === 'LOCKED' || loading" [attr.aria-label]="'LOP days for ' + employee.employeeName" [attr.aria-invalid]="!validLop(employee.lopDays)"></td>
+                <td>{{ validLop(employee.lopDays) ? current.totalDays - employee.lopDays! : '—' }}</td></tr></tbody></table></div>
+            <p class="empty-row" *ngIf="!filteredEmployees.length">{{ current.employees.length ? 'No employees match your search.' : 'No employees are in this sheet. Check employee eligibility before locking.' }}</p>
+            <div class="actions" *ngIf="current.status === 'DRAFT'"><button type="button" class="secondary" (click)="save()" [disabled]="loading || !dirty || !!invalidCount">Save draft</button>
+              <button type="button" class="primary" (click)="showLockConfirmation = true" [disabled]="loading || dirty || !!invalidCount || !current.employees.length">Review and lock</button></div>
+          </section>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+    <section class="panel sheet-panel" *ngIf="activeKey === 'history' && !loading && !error"><div class="section-heading"><div><h2>Attendance sheets</h2><p>Review draft and locked sheets for your office.</p></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Payroll month</th><th>Status</th><th>Employees</th><th>Locked by</th><th>Locked at</th><th></th></tr></thead>
+        <tbody><tr *ngFor="let item of history"><td>{{ item.month }}/{{ item.year }}</td><td><span class="status" [class.locked]="item.status === 'LOCKED'">{{ item.status }}</span></td><td>{{ item.employeeCount }}</td><td>{{ item.lockedBy || '—' }}</td><td>{{ item.lockedAt ? (item.lockedAt | date:'medium') : '—' }}</td><td><button type="button" class="link" (click)="openHistory(item)">View</button></td></tr></tbody></table></div>
+      <p class="empty-row" *ngIf="!history.length">No attendance sheets found.</p></section>
+  </div>
+  <div class="modal-backdrop" *ngIf="showLockConfirmation && sheet as current" (click)="showLockConfirmation = false">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="lock-title" (click)="$event.stopPropagation()"><h2 id="lock-title">Lock attendance?</h2><p>Review the saved sheet for {{ period }} before confirming. It will become read-only for payroll.</p>
+      <dl><div><dt>Office</dt><dd>{{ current.officeName }}</dd></div><div><dt>Employees</dt><dd>{{ current.employees.length }}</dd></div><div><dt>Employees with LOP</dt><dd>{{ lopCount }}</dd></div><div><dt>Total LOP days</dt><dd>{{ totalLop }}</dd></div></dl>
+      <div class="actions"><button type="button" class="secondary" (click)="showLockConfirmation = false">Cancel</button><button type="button" class="primary" (click)="lock()">Confirm lock</button></div></section></div>
+</app-officials-layout>

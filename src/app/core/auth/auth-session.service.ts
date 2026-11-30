@@ -31,6 +31,11 @@ export class AuthSessionService {
     return user?.userRole === 'Official' && user.roleCode?.trim().toUpperCase() === 'SMAKER';
   }
 
+  get isDdo(): boolean {
+    const user = this.user;
+    return user?.userRole === 'Official' && user.roleCode?.trim().toUpperCase() === 'DDO';
+  }
+
   get user(): AuthenticatedUser | null {
     const stored = sessionStorage.getItem(this.userKey);
     if (!stored) return null;
